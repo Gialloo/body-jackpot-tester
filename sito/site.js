@@ -150,7 +150,8 @@ $$('[data-lang]').forEach(b => b.onclick = () => speakIn(b.dataset.lang, true));
 // What is far away is fetched when it comes near, and rests when nobody sees it.
 const near = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
-  e.target.style.backgroundImage = `url(${e.target.dataset.bg})`; near.unobserve(e.target);
+  const bg = e.target.dataset.bg, small = innerWidth < 700 && e.target.classList.contains('sp');
+  e.target.style.backgroundImage = `url(${small ? bg.replace('.webp', '_s.webp') : bg})`; near.unobserve(e.target);
 }), {rootMargin: '700px'});
 $('.story').dataset.bg = IMG + 'torre.webp'; $('.last').dataset.bg = IMG + 'night.webp';
 $$('[data-bg]').forEach(e => near.observe(e));
@@ -191,5 +192,13 @@ $$('a.play').forEach(a => a.addEventListener('click', e => {
   if (calm || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault(); $('#iris').classList.add('shut'); setTimeout(() => location.href = a.href, 430);
 }));
+// Who reads the page finds the game already fetched, unless it would cost them data.
+addEventListener('load', () => setTimeout(() => {
+  const net = navigator.connection || {};
+  if (net.saveData || net.type === 'cellular' || /2g|3g/.test(net.effectiveType || '')) return;
+  for (const f of ['index.js', 'index.wasm', 'index.pck']) {
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'gioca/' + f; document.head.append(l);
+  }
+}, 2500));
 addEventListener('pageshow', () => $('#iris').classList.remove('shut'));
 })();

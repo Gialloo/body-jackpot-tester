@@ -57,18 +57,50 @@ const words = document.getElementById('words');
 const say = (it, en) => { words.textContent = italian ? it : en; };
 document.documentElement.lang = italian ? 'it' : 'en';
 
+// Every pixel costs: a phone with three points for each one of the page draws two,
+// and one and a half if it showed that it cannot keep up.
+let most = 2;
+try { most = Number(localStorage.getItem('density')) || 2; } catch (e) {}
+
 function fit() {
 	const width = Math.min(innerWidth, Math.round(innerHeight * 0.5625));
 	// A phone or a narrow window is filled; only a wide one gets the column.
 	const column = innerWidth > innerHeight * 0.7 ? width : innerWidth;
 	frame.style.width = column + 'px';
 	frame.style.height = innerHeight + 'px';
-	const density = window.devicePixelRatio || 1;
+	const density = Math.min(window.devicePixelRatio || 1, most);
 	canvas.width = Math.round(column * density);
 	canvas.height = Math.round(innerHeight * density);
 }
 fit();
 addEventListener('resize', fit);
+
+// Four seconds of play, once it has settled: if half of the frames take longer than
+// a thirtieth of a second, the picture becomes lighter and the phone remembers it.
+function watch() {
+	if (Math.min(window.devicePixelRatio || 1, most) <= 1.5) return;
+	const times = [];
+	let before = 0, from = 0;
+	function tick(now) {
+		if (document.hidden) { before = 0; from = 0; times.length = 0; }
+		else {
+			if (before) times.push(now - before);
+			before = now;
+			from = from || now;
+			if (now - from > 4000) {
+				times.sort((a, b) => a - b);
+				if (times[times.length >> 1] > 34) {
+					most = 1.5;
+					try { localStorage.setItem('density', most); } catch (e) {}
+					fit();
+				}
+				return;
+			}
+		}
+		requestAnimationFrame(tick);
+	}
+	requestAnimationFrame(tick);
+}
 
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) {
@@ -81,7 +113,7 @@ if (missing.length) {
 		onProgress: (now, total) => {
 			if (total > 0) document.getElementById('fill').style.width = (100 * now / total) + '%';
 		},
-	}).then(() => { document.getElementById('status').remove(); canvas.focus(); }, (error) => {
+	}).then(() => { document.getElementById('status').remove(); canvas.focus(); setTimeout(watch, 4000); }, (error) => {
 		console.error(error);
 		say('Il gioco non si è caricato. Controlla la connessione e ricarica la pagina.',
 			'The game did not load. Check the connection and reload the page.');
