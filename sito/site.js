@@ -10,7 +10,7 @@ const L = pair => lang === 'en' ? pair[1] : pair[0];
 // Signs of the game.
 const sign = (kind, tint) => {
   const [shape, cut] = BJ.icons[kind];
-  return `<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${shape}" fill="${tint}" stroke="#0b0a10" stroke-width="3" paint-order="stroke" stroke-linejoin="round"/>${cut ? `<path d="${cut}" fill="#0b0a10"/>` : ''}</svg>`;
+  return `<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${shape}" fill="${tint}" stroke="#150c1f" stroke-width="3" paint-order="stroke" stroke-linejoin="round"/>${cut ? `<path d="${cut}" fill="#150c1f"/>` : ''}</svg>`;
 };
 $$('[data-icon]').forEach(e => e.innerHTML = sign(e.dataset.icon, '#fff1c9'));
 
@@ -171,13 +171,22 @@ const paint = () => { $('#pause').firstElementChild.innerHTML = sign(clip.paused
 clip.onplay = clip.onpause = paint; paint();
 
 // Top bar, depth of the opening, way into the game.
-const top = $('.top'), deep = $$('[data-depth]'), hero = $('.hero');
+const top = $('.top'), hero = $('.hero'), hall = $('.hall'), eye = $('.eye');
 const scrolled = () => {
   const y = scrollY;
   top.classList.toggle('solid', y > hero.offsetHeight * .55);
-  if (!calm && y < hero.offsetHeight) { deep.forEach(e => e.style.transform = `translateY(${y * e.dataset.depth / 100}px)`); $('.sky').style.transform = `translateY(${y * .35}px)`; }
+  if (!calm && y < hero.offsetHeight) hall.style.transform = `translateY(${y * .22}px)`;
 };
 addEventListener('scroll', () => requestAnimationFrame(scrolled), {passive: true}); scrolled();
+// The eye of the logo follows who looks at it.
+const glance = (x, y) => {
+  const a = eye.getBoundingClientRect(), dx = x - a.x - a.width / 2, dy = y - a.y - a.height / 2, far = Math.hypot(dx, dy) || 1, r = Math.min(far / 12, a.width * .16);
+  eye.style.setProperty('--lx', dx / far * r); eye.style.setProperty('--ly', dy / far * r);
+};
+if (!calm) {
+  addEventListener('pointermove', e => scrollY < hero.offsetHeight && glance(e.clientX, e.clientY), {passive: true});
+  if (!matchMedia('(hover: hover)').matches) setInterval(() => scrollY < hero.offsetHeight && glance(Math.random() * innerWidth, Math.random() * innerHeight), 2300);
+}
 $$('a.play').forEach(a => a.addEventListener('click', e => {
   if (calm || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault(); $('#iris').classList.add('shut'); setTimeout(() => location.href = a.href, 430);
