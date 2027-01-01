@@ -2,92 +2,213 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-<meta name="theme-color" content="#141225">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BODY JACKPOT · Costruisci creature, un organo alla volta</title>
+<meta name="description" content="Gira i rulli, scegli gli organi, costruisci una creatura che non esisteva e mandala a combattere. Si gioca subito nel browser, gratis.">
+<meta name="theme-color" content="#2a1538">
+<link rel="canonical" href="https://gialloo.github.io/body-jackpot-tester/">
+<meta property="og:type" content="website">
 <meta property="og:title" content="BODY JACKPOT">
-<meta property="og:description" content="Crea la tua creatura, organo dopo organo. Si gioca subito, nel browser.">
-<title>BODY JACKPOT</title>
-<style>
-html, body { margin: 0; height: 100%; background: #0b0a10; overflow: hidden; touch-action: none; overscroll-behavior: none; }
-/* The game is drawn for a phone held upright: on a wide window it stays a column. */
-#frame { position: fixed; inset: 0; margin: auto; }
-#canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-#status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #141225; color: #f7f0ff; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
-#status img { width: min(60%, 260px); }
-#bar { width: 60%; height: 10px; border: 2px solid #ffd45c; border-radius: 8px; overflow: hidden; }
-#fill { width: 0; height: 100%; background: #ffd45c; }
-#words { padding: 0 24px; }
-</style>
-<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+<meta property="og:description" content="Costruisci creature, un organo alla volta. Gioca subito nel browser.">
+<meta property="og:image" content="https://gialloo.github.io/body-jackpot-tester/sito/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="sito/img/icon.png">
+<link rel="apple-touch-icon" href="sito/img/icon.png">
+<link rel="preload" href="sito/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="sito/img/c1014.webp" as="image">
+<link rel="stylesheet" href="sito/site.css?2e9d7519">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div id="frame">
-	<canvas id="canvas"></canvas>
-	<div id="status">
-		<img src="index.png" alt="BODY JACKPOT">
-		<div id="bar"><div id="fill"></div></div>
-		<div id="words"></div>
-	</div>
-</div>
-<script>
-// The sound stops when the page is hidden, and the engine never sees it happen.
-const voices = [];
-for (const name of ['AudioContext', 'webkitAudioContext']) {
-	const Original = window[name];
-	if (Original) {
-		window[name] = class extends Original {
-			constructor(...options) { super(...options); voices.push(this); }
-		};
-	}
-}
-document.addEventListener('visibilitychange', () => {
-	for (const voice of voices) {
-		(document.hidden ? voice.suspend() : voice.resume()).catch(() => {});
-	}
-});
-</script>
-<script src="index.js"></script>
-<script>
-const italian = (navigator.language || 'it').toLowerCase().startsWith('it');
-const frame = document.getElementById('frame');
-const canvas = document.getElementById('canvas');
-const words = document.getElementById('words');
-const say = (it, en) => { words.textContent = italian ? it : en; };
-document.documentElement.lang = italian ? 'it' : 'en';
+<a class="skip" href="#creature" data-en="Skip to the creatures">Vai alle creature</a>
 
-function fit() {
-	const width = Math.min(innerWidth, Math.round(innerHeight * 0.5625));
-	// A phone or a narrow window is filled; only a wide one gets the column.
-	const column = innerWidth > innerHeight * 0.7 ? width : innerWidth;
-	frame.style.width = column + 'px';
-	frame.style.height = innerHeight + 'px';
-	const density = window.devicePixelRatio || 1;
-	canvas.width = Math.round(column * density);
-	canvas.height = Math.round(innerHeight * density);
-}
-fit();
-addEventListener('resize', fit);
+<header class="top" id="top">
+  <a class="brand" href="#top" aria-label="BODY JACKPOT">BODY JACKPOT</a>
+  <nav aria-label="Sezioni" data-en-label="Sections">
+    <a href="#creature" data-en="Creatures">Creature</a>
+    <a href="#laboratorio" data-en="Jackpot">Jackpot</a>
+    <a href="#scontri" data-en="Fights">Scontri</a>
+    <a href="#mondo" data-en="World">Mondo</a>
+    <a href="#storia" data-en="Story">Storia</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Lingua / Language">
+    <button type="button" data-lang="it" aria-pressed="true">IT</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <a class="btn small play" href="gioca/"><span data-en="Play">Gioca</span></a>
+</header>
 
-const missing = Engine.getMissingFeatures({ threads: false });
-if (missing.length) {
-	document.getElementById('bar').hidden = true;
-	say('Questo browser non riesce ad aprire il gioco. Prova ad aggiornarlo, o apri il link con Chrome o Safari.',
-		'This browser cannot open the game. Update it, or open the link in Chrome or Safari.');
-} else {
-	say('Caricamento. La prima volta può servire un minuto.', 'Loading. The first time can take a minute.');
-	new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":5745232,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
-		onProgress: (now, total) => {
-			if (total > 0) document.getElementById('fill').style.width = (100 * now / total) + '%';
-		},
-	}).then(() => { document.getElementById('status').remove(); canvas.focus(); }, (error) => {
-		console.error(error);
-		say('Il gioco non si è caricato. Controlla la connessione e ricarica la pagina.',
-			'The game did not load. Check the connection and reload the page.');
-	});
-}
-</script>
+<main>
+<section class="hero" aria-label="BODY JACKPOT">
+  <div class="sky" aria-hidden="true">
+    <div class="rays"></div>
+    <div class="stars"></div>
+    <svg class="swirl" viewBox="-480 -480 960 960"><path d="M14 0 L16 2 L18 4 L20 7 L21 11 L22 15 L22 19 L21 23 L20 28 L18 32 L15 36 L11 40 L6 43 L1 46 L-4 49 L-11 50 L-17 51 L-24 51 L-32 50 L-39 48 L-46 44 L-53 40 L-59 35 L-65 29 L-71 21 L-75 13 L-79 4 L-81 -5 L-82 -15 L-82 -26 L-81 -36 L-78 -47 L-74 -57 L-69 -67 L-62 -77 L-54 -86 L-44 -94 L-34 -101 L-22 -106 L-9 -111 L4 -114 L18 -115 L32 -114 L46 -112 L60 -108 L74 -102 L87 -94 L100 -85 L111 -74 L122 -61 L130 -47 L137 -32 L143 -16 L146 1 L147 19 L147 37 L144 55 L138 72 L131 90 L121 106 L109 122 L96 136 L80 148 L63 159 L44 168 L24 174 L4 178 L-18 180 L-39 179 L-61 176 L-83 169 L-103 161 L-123 149 L-142 135 L-159 119 L-174 100 L-187 80 L-198 58 L-205 35 L-211 10 L-213 -15 L-212 -40 L-208 -66 L-201 -91 L-191 -116 L-178 -139 L-162 -161 L-143 -181 L-122 -199 L-99 -214 L-74 -227 L-47 -236 L-19 -243 L10 -246 L40 -245 L69 -241 L98 -233 L126 -222 L153 -208 L178 -190 L202 -169 L222 -146 L240 -119 L255 -91 L266 -61 L274 -29 L278 4 L278 37 L274 70 L266 103 L254 135 L239 166 L219 195 L196 221 L170 245 L141 265 L110 283 L76 296 L41 305 L4 311 L-33 311 L-70 308 L-107 300 L-143 287 L-177 270 L-209 249 L-239 225 L-266 196 L-290 164 L-309 130 L-325 93 L-336 54 L-343 14 L-344 -27 L-341 -68 L-333 -108 L-320 -148 L-303 -186 L-281 -222 L-254 -256 L-223 -286 L-189 -313 L-152 -335 L-112 -353 L-70 -366 L-26 -374 L18 -377 L63 -375 L108 -367 L152 -354 L194 -336 L234 -313 L271 -284 L305 -252 L334 -216 L360 -175 L380 -132 L396 -87 L406 -40 L410 9 L409 57 L401 106 L388 154 L370 200 L345 244 L316 285 L282 322 L243 355 L200 383 L155 407 L106 425 L55 437 L3 443 L-50 442 L-102 436 L-154 423 L-204 404 L-252 379 L-297 349 L-338 313 L-374 272"/></svg>
+    <svg class="ring" viewBox="-320 -320 640 640"><circle r="286"/><circle r="306" class="thin"/><g><path transform="rotate(0) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/><path transform="rotate(45) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/><path transform="rotate(90) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/><path transform="rotate(135) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/><path transform="rotate(180) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/><path transform="rotate(225) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/><path transform="rotate(270) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/><path transform="rotate(315) translate(0 -286)" d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4z"/></g></svg>
+  </div>
+  <svg class="tower" viewBox="0 0 300 640" aria-hidden="true" data-depth="14"><path class="k" d="M128 18h62l12 300 50 322H0z"/><path class="y" d="M146 62l22-4-26 250-24 250-26 2 22-260z"/><path class="t" d="M182 40l4 270 30 300"/></svg>
+  <svg class="tree" viewBox="0 0 320 460" aria-hidden="true" data-depth="24"><path d="M150 460l8-150-62-44-52 20-44 38 30-56 62-26 62 30 8-90-40-60-10-60 30 44 32 44 24-82 6-66 12 72-16 110-10 78 52-46 62-18 20-46 4 62-70 34-58 60 14 142z"/></svg>
+  <div class="hill" aria-hidden="true"></div>
+
+  <div class="title">
+    <h1 class="logo" aria-label="BODY JACKPOT"><span class="w1" aria-hidden="true"><b data-l="B" style="--i:0;--r:-5deg;--y:0.02em">B</b><b data-l="O" style="--i:1;--r:3deg;--y:-0.03em">O</b><b data-l="D" style="--i:2;--r:-2deg;--y:0.03em">D</b><b data-l="Y" style="--i:3;--r:4deg;--y:-0.02em">Y</b></span><span class="w2" aria-hidden="true"><b data-l="J" style="--i:4;--r:-5deg;--y:0.02em">J</b><b data-l="A" style="--i:5;--r:3deg;--y:-0.03em">A</b><b data-l="C" style="--i:6;--r:-2deg;--y:0.03em">C</b><b data-l="K" style="--i:7;--r:4deg;--y:-0.02em">K</b><b data-l="P" style="--i:8;--r:-3deg;--y:0.03em">P</b><b data-l="O" style="--i:9;--r:2deg;--y:-0.03em">O</b><b data-l="T" style="--i:10;--r:5deg;--y:0.02em">T</b></span></h1>
+    <p class="tag" data-en="Build creatures, one organ at a time.">Costruisci creature, un organo alla volta.</p>
+    <div class="cta">
+      <a class="btn big play" href="gioca/"><span data-en="Play now">Gioca ora</span></a>
+      <a class="btn dark" href="#scontri"><span data-en="Watch a fight">Guarda uno scontro</span></a>
+    </div>
+    <p class="fine" data-en="Free, in your browser. Nothing to download.">Gratis, nel browser. Non si scarica nulla.</p>
+  </div>
+
+  <div class="cast" aria-hidden="true">
+    <i class="sp left" style="background-image:url(sito/img/c1026.webp)"></i>
+    <i class="sp right" style="background-image:url(sito/img/c1056.webp)"></i>
+    <i class="sp main" style="background-image:url(sito/img/c1014.webp)"></i>
+  </div>
+  <svg class="grass" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L7 11L12 24L20 17L27 25L32 4L37 24L45 19L52 26L57 9L61 28L70 13L78 26L84 5L89 26L96 2L101 30L108 10L114 25L120 11L125 26L133 4L139 30L147 14L153 28L160 7L165 25L174 10L181 24L190 11L198 24L205 20L211 29L218 18L224 25L232 15L239 28L246 15L252 27L258 9L263 26L270 3L276 24L281 16L285 29L292 18L298 28L307 12L314 25L321 4L326 27L333 16L338 26L344 13L349 27L357 19L363 25L371 5L377 30L382 9L386 26L393 5L398 26L404 11L409 27L414 3L418 26L424 11L428 29L436 2L442 26L449 12L455 25L463 4L470 26L477 16L482 26L488 10L493 27L499 12L504 28L509 13L513 24L522 7L529 26L537 11L543 28L548 16L553 25L561 8L568 24L573 3L577 24L583 6L588 28L593 19L597 27L604 12L609 24L614 18L619 26L627 8L634 27L641 9L646 27L654 17L661 24L668 15L673 27L680 15L685 30L692 17L697 25L702 3L706 26L713 9L719 28L726 9L731 27L738 6L744 26L749 12L753 28L758 20L763 27L768 17L772 27L778 15L782 25L788 12L793 26L802 12L809 30L817 18L824 25L831 12L837 27L846 4L853 30L860 8L866 24L874 6L881 30L888 3L894 30L900 16L905 28L914 14L921 27L928 2L933 25L939 2L944 28L951 5L957 27L965 9L972 28L977 8L981 25L989 19L995 30L1004 18L1011 27L1016 4L1020 24L1026 17L1030 28L1037 6L1043 24L1051 4L1057 30L1066 2L1074 26L1082 4L1088 24L1097 16L1105 27L1112 11L1117 27L1124 17L1129 30L1137 5L1144 24L1150 13L1154 28L1162 15L1169 30L1178 4L1185 29L1192 11L1197 30L1206 15L1213 24L1200 40z"/></svg>
+</section>
+
+<section class="creatures" id="creature">
+  <div class="wrap">
+    <header class="head rise">
+      <h2 data-en="You don't catch them. You build them.">Non si catturano. Si costruiscono.</h2>
+      <p data-en="Two hearts, a set of fangs, a spring tendon: every organ you install changes the body, the numbers and the way it fights. These eight come straight from the game.">Due cuori, un paio di fauci, un tendine scattante: ogni organo che installi cambia il corpo, i numeri e il modo di combattere. Queste otto vengono dritte dal gioco.</p>
+    </header>
+    <div class="theatre rise">
+      <div class="stage">
+        <button type="button" class="poke" id="poke" aria-label="Fai attaccare la creatura" data-en-label="Make the creature attack"><i class="sp" id="star"></i><i class="hit" id="hit"></i></button>
+        <div class="disc" aria-hidden="true"></div>
+        <p class="hint" data-en="Tap it: it attacks">Toccala: attacca</p>
+      </div>
+      <div class="picker" id="picker" role="group" aria-label="Scegli una creatura" data-en-label="Choose a creature"></div>
+      <div class="card plate"><div class="in" aria-live="polite">
+        <p class="kind" id="kind"></p>
+        <h3 id="cname"></h3>
+        <dl class="stats" id="stats"></dl>
+        <h4 data-en="Inside it has">Dentro ha</h4>
+        <ul class="organs" id="organs"></ul>
+      </div></div>
+    </div>
+  </div>
+  <svg class="grass" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L7 11L12 24L20 17L27 25L32 4L37 24L45 19L52 26L57 9L61 28L70 13L78 26L84 5L89 26L96 2L101 30L108 10L114 25L120 11L125 26L133 4L139 30L147 14L153 28L160 7L165 25L174 10L181 24L190 11L198 24L205 20L211 29L218 18L224 25L232 15L239 28L246 15L252 27L258 9L263 26L270 3L276 24L281 16L285 29L292 18L298 28L307 12L314 25L321 4L326 27L333 16L338 26L344 13L349 27L357 19L363 25L371 5L377 30L382 9L386 26L393 5L398 26L404 11L409 27L414 3L418 26L424 11L428 29L436 2L442 26L449 12L455 25L463 4L470 26L477 16L482 26L488 10L493 27L499 12L504 28L509 13L513 24L522 7L529 26L537 11L543 28L548 16L553 25L561 8L568 24L573 3L577 24L583 6L588 28L593 19L597 27L604 12L609 24L614 18L619 26L627 8L634 27L641 9L646 27L654 17L661 24L668 15L673 27L680 15L685 30L692 17L697 25L702 3L706 26L713 9L719 28L726 9L731 27L738 6L744 26L749 12L753 28L758 20L763 27L768 17L772 27L778 15L782 25L788 12L793 26L802 12L809 30L817 18L824 25L831 12L837 27L846 4L853 30L860 8L866 24L874 6L881 30L888 3L894 30L900 16L905 28L914 14L921 27L928 2L933 25L939 2L944 28L951 5L957 27L965 9L972 28L977 8L981 25L989 19L995 30L1004 18L1011 27L1016 4L1020 24L1026 17L1030 28L1037 6L1043 24L1051 4L1057 30L1066 2L1074 26L1082 4L1088 24L1097 16L1105 27L1112 11L1117 27L1124 17L1129 30L1137 5L1144 24L1150 13L1154 28L1162 15L1169 30L1178 4L1185 29L1192 11L1197 30L1206 15L1213 24L1200 40z"/></svg>
+</section>
+
+<section class="lab" id="laboratorio">
+  <div class="wrap two">
+    <div class="machine rise">
+      <div class="host">
+        <img id="host" src="sito/img/host_smiling.webp" width="385" height="512" alt="Jackpot, un uomo dal cilindro viola" data-en-alt="Jackpot, a man in a purple top hat" loading="lazy">
+        <p class="bubble" id="line" aria-live="polite" data-en="Pull the lever. My hand is busy.">Tira la leva. Io ho la mano occupata.</p>
+      </div>
+      <div class="cabinet">
+        <p class="sign" aria-hidden="true"><b></b><b></b>BODY JACKPOT!!<b></b><b></b></p>
+        <div class="reels" id="reels"></div>
+        <button type="button" class="lever" id="lever" aria-label="Tira la leva" data-en-label="Pull the lever"><i></i></button>
+      </div>
+      <div class="holds" id="holds"></div>
+      <button type="button" class="btn" id="spin"><span>Gira i rulli</span></button>
+    </div>
+    <div class="words">
+      <h2 class="rise" data-en="A jackpot that never robs you">Un jackpot che non ti deruba</h2>
+      <p class="rise" data-en="Every spin gives you an organ. Hold the reels you like and spin the others again, once, for free.">Ogni giro ti dà un organo. Blocca i rulli che ti piacciono e rigira gli altri, una volta, gratis.</p>
+      <ul class="rules rise">
+        <li><em data-en="Two alike">Due uguali</em><span data-en="the organ comes out stronger">l'organo esce più forte</span></li>
+        <li><em data-en="Three alike">Tre uguali</em><span data-en="the organ comes out exalted">l'organo esce esaltato</span></li>
+        <li><em data-en="Neighbours">Vicini di casa</em><span data-en="placed side by side, some organs help each other">messi accanto, certi organi si aiutano</span></li>
+      </ul>
+      <p class="rise small-note" data-en="This one is a toy for the page. The real machine is in the game, and there is no money in either.">Questa è un assaggio per la pagina. La macchina vera è nel gioco, e i soldi non c'entrano in nessuna delle due.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fight" id="scontri">
+  <div class="wrap two">
+    <div class="words">
+      <h2 class="rise" data-en="It fights alone. It wins with you.">Combatte da sola. Vince con te.</h2>
+      <p class="rise" data-en="Your creature strikes by itself. You read the enemy and answer in time.">La tua creatura colpisce da sé. Tu leggi il nemico e rispondi in tempo.</p>
+      <ul class="moves">
+        <li class="rise"><i class="ico" data-icon="evade"></i><div><h3 data-en="Dodge">Schiva</h3><p data-en="The bar says when the blow lands. Leap on the green and the heavy ones lose their balance.">La barra dice quando arriva il colpo. Salta sul verde e i più pesanti perdono l'equilibrio.</p></div></li>
+        <li class="rise"><i class="ico" data-icon="guard"></i><div><h3 data-en="Block">Para</h3><p data-en="No time to leap? Brace yourself and take less of it.">Non fai in tempo a saltare? Mettiti in guardia e ne prendi meno.</p></div></li>
+        <li class="rise"><i class="ico" data-icon="sensor"></i><div><h3 data-en="Aim">Mira</h3><p data-en="Eyes, heart or muscles: choose a piece, break it, and the enemy does without.">Occhi, cuore o muscoli: scegli un pezzo, rompilo, e il nemico ne fa a meno.</p></div></li>
+        <li class="rise"><i class="ico hot" data-icon="star"></i><div><h3 data-en="Special">Speciale</h3><p data-en="It depends on the organs you installed. Keep it for the right moment.">Dipende dagli organi che hai installato. Tienila per il momento giusto.</p></div></li>
+      </ul>
+    </div>
+    <figure class="phone rise">
+      <div class="screen"><video id="clip" src="sito/fight.mp4" poster="sito/img/fight.webp" width="480" height="1040" muted loop playsinline preload="none" aria-label="Uno scontro del gioco: Crispino della Lanterna contro il Re dei ratti" data-en-label="A fight from the game: Crispino della Lanterna against the King of rats"></video>
+      <button type="button" class="pause" id="pause" aria-label="Ferma o riprendi il video" data-en-label="Pause or resume the video"><i class="ico" data-icon="pause"></i></button></div>
+      <figcaption data-en="Crispino della Lanterna against the King of rats, recorded in the game">Crispino della Lanterna contro il Re dei ratti, ripreso dal gioco</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="world" id="mondo">
+  <svg class="grass up" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L7 11L12 24L20 17L27 25L32 4L37 24L45 19L52 26L57 9L61 28L70 13L78 26L84 5L89 26L96 2L101 30L108 10L114 25L120 11L125 26L133 4L139 30L147 14L153 28L160 7L165 25L174 10L181 24L190 11L198 24L205 20L211 29L218 18L224 25L232 15L239 28L246 15L252 27L258 9L263 26L270 3L276 24L281 16L285 29L292 18L298 28L307 12L314 25L321 4L326 27L333 16L338 26L344 13L349 27L357 19L363 25L371 5L377 30L382 9L386 26L393 5L398 26L404 11L409 27L414 3L418 26L424 11L428 29L436 2L442 26L449 12L455 25L463 4L470 26L477 16L482 26L488 10L493 27L499 12L504 28L509 13L513 24L522 7L529 26L537 11L543 28L548 16L553 25L561 8L568 24L573 3L577 24L583 6L588 28L593 19L597 27L604 12L609 24L614 18L619 26L627 8L634 27L641 9L646 27L654 17L661 24L668 15L673 27L680 15L685 30L692 17L697 25L702 3L706 26L713 9L719 28L726 9L731 27L738 6L744 26L749 12L753 28L758 20L763 27L768 17L772 27L778 15L782 25L788 12L793 26L802 12L809 30L817 18L824 25L831 12L837 27L846 4L853 30L860 8L866 24L874 6L881 30L888 3L894 30L900 16L905 28L914 14L921 27L928 2L933 25L939 2L944 28L951 5L957 27L965 9L972 28L977 8L981 25L989 19L995 30L1004 18L1011 27L1016 4L1020 24L1026 17L1030 28L1037 6L1043 24L1051 4L1057 30L1066 2L1074 26L1082 4L1088 24L1097 16L1105 27L1112 11L1117 27L1124 17L1129 30L1137 5L1144 24L1150 13L1154 28L1162 15L1169 30L1178 4L1185 29L1192 11L1197 30L1206 15L1213 24L1200 40z"/></svg>
+  <div class="wrap">
+    <header class="head rise">
+      <h2 data-en="Choose the road. Someone is on it.">Scegli la strada. Qualcuno c'è già.</h2>
+      <p data-en="On the map you pick fights, events and places to explore, all the way to the one who waits at the end.">Sulla mappa scegli scontri, eventi e luoghi da esplorare, fino a chi aspetta in fondo.</p>
+    </header>
+    <div class="zones">
+      <article class="zone rise" data-bg="sito/img/z_outer_growth.webp"><i class="sp" data-bg="sito/img/c1047.webp"></i><h3 data-en="Outer growth">Crescita esterna</h3></article>
+      <article class="zone rise" data-bg="sito/img/z_rootways.webp"><i class="sp" data-bg="sito/img/c1022.webp"></i><h3 data-en="Rootways">Vie delle radici</h3></article>
+      <article class="zone rise" data-bg="sito/img/z_spore_gardens.webp"><i class="sp" data-bg="sito/img/c1012.webp"></i><h3 data-en="Spore gardens">Giardini di spore</h3></article>
+    </div>
+    <h3 class="sub rise" data-en="Who you will meet">Chi incontrerai</h3>
+    <ul class="foes" id="foes" tabindex="0" aria-label="Nemici" data-en-label="Enemies"></ul>
+  </div>
+</section>
+
+<section class="story" id="storia">
+  <div class="wrap">
+    <div class="tale plate rise"><div class="in">
+      <h2 data-en="The city that takes in no living soul">La città che non accoglie i vivi</h2>
+      <p data-en="Green windows. Rails that come in from everywhere. At the far end, beside a machine with three reels and a lever, sits a man in a top hat. He has two arms. One is shorter, and bandaged.">Finestre verdi. Binari che arrivano da ogni parte. In fondo, accanto a una macchina con tre rulli e una leva, è seduto un uomo col cilindro. Ha due braccia. Una è più corta, e fasciata.</p>
+      <p data-en="Five Wakes to get through, with your creature beside you.">Cinque Veglie da attraversare, con la tua creatura accanto.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="shots" aria-labelledby="shots-h">
+  <div class="wrap"><h2 id="shots-h" class="rise" data-en="From the game, as it is">Dal gioco, così com'è</h2></div>
+  <ul class="strip" tabindex="0" aria-label="Schermate" data-en-label="Screens">
+    <li><img src="sito/img/s_rulli.webp" width="540" height="1169" loading="lazy" alt="I tre rulli del Jackpot con due organi uguali" data-en-alt="The three reels of the Jackpot with two matching organs"><p data-en="The reels">I rulli</p></li>
+    <li><img src="sito/img/s_banco.webp" width="540" height="1169" loading="lazy" alt="Il banco operatorio con la creatura e i suoi organi" data-en-alt="The operating table with the creature and its organs"><p data-en="The operating table">Il banco operatorio</p></li>
+    <li><img src="sito/img/s_scheda.webp" width="540" height="1169" loading="lazy" alt="La scheda di Crispino della Lanterna" data-en-alt="The sheet of Crispino della Lanterna"><p data-en="The creature's sheet">La scheda</p></li>
+    <li><img src="sito/img/s_mappa.webp" width="540" height="1169" loading="lazy" alt="La mappa della spedizione con i bivi" data-en-alt="The map of the expedition with its branches"><p data-en="The map">La mappa</p></li>
+    <li><img src="sito/img/s_evoluzione.webp" width="540" height="1169" loading="lazy" alt="L'evoluzione: la forma nuova si vede prima di scegliere" data-en-alt="The evolution: the new form is shown before you choose"><p data-en="The evolution">L'evoluzione</p></li>
+    <li><img src="sito/img/s_collezione.webp" width="540" height="1169" loading="lazy" alt="La collezione con sei creature" data-en-alt="The collection with six creatures"><p data-en="The collection">La collezione</p></li>
+    <li><img src="sito/img/s_scena.webp" width="540" height="1169" loading="lazy" alt="Una scena della storia, alla stazione" data-en-alt="A scene of the story, at the station"><p data-en="The story">La storia</p></li>
+  </ul>
+</section>
+
+<section class="last">
+  <div class="wrap">
+    <div class="pair" aria-hidden="true"><img src="sito/img/host_full.webp" width="743" height="942" alt="" loading="lazy"><i class="sp" data-bg="sito/img/c1041.webp"></i></div>
+    <div class="end rise">
+      <h2 data-en="The table is free">Il tavolo è libero</h2>
+      <p data-en="No ads, no purchases, no account. Your progress stays in your browser.">Nessuna pubblicità, nessun acquisto, nessun account. I progressi restano nel tuo browser.</p>
+      <div class="cta">
+        <a class="btn big play" href="gioca/"><span data-en="Play now">Gioca ora</span></a>
+        <a class="btn dark" href="https://github.com/gialloo/body-jackpot-tester"><span data-en="Android test version">Versione di prova Android</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="brand">BODY JACKPOT</p>
+    <nav aria-label="Piè di pagina" data-en-label="Footer">
+      <a href="#creature" data-en="Creatures">Creature</a><a href="#laboratorio" data-en="Jackpot">Jackpot</a><a href="#scontri" data-en="Fights">Scontri</a><a href="#mondo" data-en="World">Mondo</a><a href="#storia" data-en="Story">Storia</a><a class="play" href="gioca/" data-en="Play">Gioca</a>
+    </nav>
+    <p data-en="The game is being tested: it changes often, in Italian and in English. Played upright, with one hand.">Il gioco è in prova: cambia spesso, in italiano e in inglese. Si gioca in verticale, con una mano.</p>
+    <p data-en="This page and the game collect no personal data. Progress, options and the test log stay in this browser. The host of the site sees the network address of whoever opens it, as every site does.">Questa pagina e il gioco non raccolgono dati personali. Progressi, opzioni e registro di prova restano in questo browser. Chi ospita il sito vede l'indirizzo di rete di chi lo apre, come ogni sito.</p>
+    <p data-en="Lettering: Jolly Lodger and Nunito, SIL Open Font License. Made with Godot Engine.">Caratteri: Jolly Lodger e Nunito, SIL Open Font License. Realizzato con Godot Engine.</p>
+  </div>
+</footer>
+<div class="iris" id="iris" aria-hidden="true"></div>
+<script src="sito/data.js?aa465560"></script>
+<script src="sito/site.js?a465c789"></script>
 </body>
 </html>
-

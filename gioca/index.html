@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<meta name="theme-color" content="#141225">
+<meta property="og:title" content="BODY JACKPOT">
+<meta property="og:description" content="Crea la tua creatura, organo dopo organo. Si gioca subito, nel browser.">
+<title>BODY JACKPOT</title>
+<style>
+html, body { margin: 0; height: 100%; background: #0b0a10; overflow: hidden; touch-action: none; overscroll-behavior: none; }
+/* The game is drawn for a phone held upright: on a wide window it stays a column. */
+#frame { position: fixed; inset: 0; margin: auto; }
+#canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #141225; color: #f7f0ff; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+#status img { width: min(60%, 260px); }
+#bar { width: 60%; height: 10px; border: 2px solid #ffd45c; border-radius: 8px; overflow: hidden; }
+#fill { width: 0; height: 100%; background: #ffd45c; }
+#words { padding: 0 24px; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<div id="frame">
+	<canvas id="canvas"></canvas>
+	<div id="status">
+		<img src="index.png" alt="BODY JACKPOT">
+		<div id="bar"><div id="fill"></div></div>
+		<div id="words"></div>
+	</div>
+</div>
+<script>
+// The sound stops when the page is hidden, and the engine never sees it happen.
+const voices = [];
+for (const name of ['AudioContext', 'webkitAudioContext']) {
+	const Original = window[name];
+	if (Original) {
+		window[name] = class extends Original {
+			constructor(...options) { super(...options); voices.push(this); }
+		};
+	}
+}
+document.addEventListener('visibilitychange', () => {
+	for (const voice of voices) {
+		(document.hidden ? voice.suspend() : voice.resume()).catch(() => {});
+	}
+});
+</script>
+<script src="index.js"></script>
+<script>
+const italian = (navigator.language || 'it').toLowerCase().startsWith('it');
+const frame = document.getElementById('frame');
+const canvas = document.getElementById('canvas');
+const words = document.getElementById('words');
+const say = (it, en) => { words.textContent = italian ? it : en; };
+document.documentElement.lang = italian ? 'it' : 'en';
+
+function fit() {
+	const width = Math.min(innerWidth, Math.round(innerHeight * 0.5625));
+	// A phone or a narrow window is filled; only a wide one gets the column.
+	const column = innerWidth > innerHeight * 0.7 ? width : innerWidth;
+	frame.style.width = column + 'px';
+	frame.style.height = innerHeight + 'px';
+	const density = window.devicePixelRatio || 1;
+	canvas.width = Math.round(column * density);
+	canvas.height = Math.round(innerHeight * density);
+}
+fit();
+addEventListener('resize', fit);
+
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) {
+	document.getElementById('bar').hidden = true;
+	say('Questo browser non riesce ad aprire il gioco. Prova ad aggiornarlo, o apri il link con Chrome o Safari.',
+		'This browser cannot open the game. Update it, or open the link in Chrome or Safari.');
+} else {
+	say('Caricamento. La prima volta può servire un minuto.', 'Loading. The first time can take a minute.');
+	new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":5745232,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+		onProgress: (now, total) => {
+			if (total > 0) document.getElementById('fill').style.width = (100 * now / total) + '%';
+		},
+	}).then(() => { document.getElementById('status').remove(); canvas.focus(); }, (error) => {
+		console.error(error);
+		say('Il gioco non si è caricato. Controlla la connessione e ricarica la pagina.',
+			'The game did not load. Check the connection and reload the page.');
+	});
+}
+</script>
+</body>
+</html>
+
