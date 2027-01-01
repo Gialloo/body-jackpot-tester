@@ -284,3 +284,4 @@ footer p{max-width:44rem}
 .host img{-webkit-mask:linear-gradient(90deg,transparent,#000 9% 93%,transparent);mask:linear-gradient(90deg,transparent,#000 9% 93%,transparent)}
 .pair img{width:min(62%,330px)}.pair .sp{margin-left:-14%}
 @media(min-width:760px){.pair img{width:min(68%,420px)}.pair .sp{width:54%}}
+@media(max-width:759px){.stage{margin-bottom:26px}.hint{bottom:-34px}}
