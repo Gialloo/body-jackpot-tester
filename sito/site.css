@@ -89,7 +89,7 @@ section{position:relative}
 .hall{position:absolute;left:50%;bottom:0;translate:-50% 0;aspect-ratio:16/9;height:max(100%,56.25vw);background:url(img/hall_w.webp) 50% 100%/100% 100%}
 .hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#0e2a4166,transparent 34% 62%,#2a1f5ecc 90%,#2a1f5e)}
 .hall .sp{position:absolute}
-.hall .main{height:38%;left:50%;bottom:var(--stand);translate:-50% 0}
+.hall .main{height:36%;left:50%;bottom:var(--stand);translate:-50% 0}
 .hall .left{height:33%;left:19%;bottom:calc(var(--stand) - 9%)}
 .hall .right{height:35%;left:63%;bottom:calc(var(--stand) - 10%)}
 .hall{--stand:29%}
