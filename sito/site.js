@@ -197,7 +197,7 @@ addEventListener('load', () => setTimeout(() => {
   const net = navigator.connection || {};
   if (net.saveData || net.type === 'cellular' || /2g|3g/.test(net.effectiveType || '')) return;
   for (const f of ['index.js', 'index.wasm', 'index.pck']) {
-    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'gioca/' + f; document.head.append(l);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `gioca/${f}?v=${document.documentElement.dataset.game}`; document.head.append(l);
   }
 }, 2500));
 addEventListener('pageshow', () => $('#iris').classList.remove('shut'));
