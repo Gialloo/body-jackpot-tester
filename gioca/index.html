@@ -48,7 +48,7 @@ document.addEventListener('visibilitychange', () => {
 	}
 });
 </script>
-<script src="index.js?v=c4024946"></script>
+<script src="index.js?v=e2f5dc4a"></script>
 <script>
 const italian = (navigator.language || 'it').toLowerCase().startsWith('it');
 const frame = document.getElementById('frame');
@@ -104,7 +104,7 @@ function watch() {
 
 // Each build is asked for by its own name: a browser never mixes two of them.
 const ask = window.fetch;
-window.fetch = (what, how) => ask(typeof what === 'string' && /\.(wasm|pck)$/.test(what) ? what + '?v=c4024946' : what, how);
+window.fetch = (what, how) => ask(typeof what === 'string' && /\.(wasm|pck)$/.test(what) ? what + '?v=e2f5dc4a' : what, how);
 
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) {
@@ -113,7 +113,7 @@ if (missing.length) {
 		'This browser cannot open the game. Update it, or open the link in Chrome or Safari.');
 } else {
 	say('Caricamento. La prima volta può servire un minuto.', 'Loading. The first time can take a minute.');
-	new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7893368,"index.wasm":23249729},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7895432,"index.wasm":23249729},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress: (now, total) => {
 			if (total > 0) document.getElementById('fill').style.width = (100 * now / total) + '%';
 		},
