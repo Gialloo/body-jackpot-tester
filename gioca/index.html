@@ -48,7 +48,7 @@ document.addEventListener('visibilitychange', () => {
 	}
 });
 </script>
-<script src="index.js?v=4d566ae8"></script>
+<script src="index.js?v=b8b6139f"></script>
 <script>
 const italian = (navigator.language || 'it').toLowerCase().startsWith('it');
 const frame = document.getElementById('frame');
@@ -75,26 +75,27 @@ function fit() {
 fit();
 addEventListener('resize', fit);
 
-// Four seconds of play, once it has settled: if half of the frames take longer than
-// a thirtieth of a second, the picture becomes lighter and the phone remembers it.
+// Four seconds of play at a time, from the home to the fights: if in two of them in
+// a row half of the frames take longer than a thirtieth of a second, the picture
+// becomes lighter, twice at most, and the phone remembers it.
 function watch() {
-	if (Math.min(window.devicePixelRatio || 1, most) <= 1.5) return;
-	const times = [];
-	let before = 0, from = 0;
+	const LEAST = 1.25;
+	let times = [], before = 0, from = 0, slow = 0;
 	function tick(now) {
-		if (document.hidden) { before = 0; from = 0; times.length = 0; }
-		else {
-			if (before) times.push(now - before);
-			before = now;
-			from = from || now;
-			if (now - from > 4000) {
-				times.sort((a, b) => a - b);
-				if (times[times.length >> 1] > 34) {
-					most = 1.5;
-					try { localStorage.setItem('density', most); } catch (e) {}
-					fit();
-				}
-				return;
+		const density = Math.min(window.devicePixelRatio || 1, most);
+		if (density <= LEAST) return;
+		if (document.hidden || now - before > 1000) { times = []; from = now; }
+		else times.push(now - before);
+		before = now;
+		if (now - from > 4000) {
+			times.sort((a, b) => a - b);
+			slow = times[times.length >> 1] > 34 ? slow + 1 : 0;
+			times = []; from = now;
+			if (slow > 1) {
+				slow = 0;
+				most = density > 1.5 ? 1.5 : LEAST;
+				try { localStorage.setItem('density', most); } catch (e) {}
+				fit();
 			}
 		}
 		requestAnimationFrame(tick);
@@ -104,7 +105,7 @@ function watch() {
 
 // Each build is asked for by its own name: a browser never mixes two of them.
 const ask = window.fetch;
-window.fetch = (what, how) => ask(typeof what === 'string' && /\.(wasm|pck)$/.test(what) ? what + '?v=4d566ae8' : what, how);
+window.fetch = (what, how) => ask(typeof what === 'string' && /\.(wasm|pck)$/.test(what) ? what + '?v=b8b6139f' : what, how);
 
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) {
@@ -113,7 +114,7 @@ if (missing.length) {
 		'This browser cannot open the game. Update it, or open the link in Chrome or Safari.');
 } else {
 	say('Caricamento. La prima volta può servire un minuto.', 'Loading. The first time can take a minute.');
-	new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7896440,"index.wasm":23249729},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":8060100,"index.wasm":23249729},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress: (now, total) => {
 			if (total > 0) document.getElementById('fill').style.width = (100 * now / total) + '%';
 		},
